@@ -52,3 +52,5 @@ class FitTests(unittest.TestCase):
         with self.assertRaises(ValueError): run_fit({"points": 1}, threading.Event(), lambda *_: None)
 
 if __name__ == "__main__": unittest.main()
+
+
