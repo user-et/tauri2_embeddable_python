@@ -17,6 +17,7 @@ __pycache__/
 Thumbs.db
 
 # Local configuration and signing material; safe examples remain trackable.
+.github
 .env
 .env.*
 !.env.example
