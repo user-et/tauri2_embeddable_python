@@ -1,0 +1,35 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Tauri Python MVP",
+  "version": "0.1.0",
+  "identifier": "dev.tauri-embeddable-python.mvp",
+  "build": {
+    "frontendDist": "../src",
+    "beforeBuildCommand": "python scripts/package_resources.py"
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [
+      {
+        "title": "Tauri + Embeddable Python",
+        "width": 860,
+        "height": 680,
+        "minWidth": 640,
+        "minHeight": 520
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["nsis"],
+    "resources": {
+      "../.package-resources/python-runtime/": "python-runtime/",
+      "../.package-resources/python-deps/": "python-deps/",
+      "../.package-resources/python-src/": "python-src/",
+      "../.package-resources/THIRD_PARTY_NOTICES/": "THIRD_PARTY_NOTICES/"
+    }
+  }
+}

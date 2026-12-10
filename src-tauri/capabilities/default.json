@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "Application commands and events only; no frontend shell execution.",
+  "windows": ["main"],
+  "permissions": ["core:default"]
+}

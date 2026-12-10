@@ -1,0 +1,33 @@
+:root { color-scheme: dark; font-family: Inter, "Segoe UI", "Microsoft YaHei", sans-serif; background: #0b1011; color: #e8efec; --muted: #8e9c96; --line: #29332f; --mint: #70e1bd; }
+* { box-sizing: border-box; } body { margin: 0; min-width: 560px; background: radial-gradient(circle at 88% 0%, #17312a, transparent 33%), #0b1011; }
+main { width: min(1040px, calc(100% - 72px)); margin: auto; padding: 30px 0; }
+header, .heading, .actions, .progress-meta { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+header { padding-bottom: 24px; border-bottom: 1px solid var(--line); font-size: 13px; letter-spacing: .16em; } i { color: var(--muted); font-style: normal; }
+#state-pill { padding: 8px 12px; border: 1px solid var(--line); border-radius: 30px; color: var(--muted); font: 11px Consolas; }
+#state-pill b { display: inline-block; width: 7px; height: 7px; margin-right: 8px; border-radius: 50%; background: #66716c; }
+#state-pill[data-state="ready"] b { background: var(--mint); box-shadow: 0 0 12px #70e1bd80; }
+#state-pill[data-state="busy"] b, #state-pill[data-state="starting"] b { background: #f1bd68; } #state-pill[data-state="failed"] b { background: #ef7d73; }
+.intro { padding: 42px 0 32px; } small { display: block; margin-bottom: 8px; color: var(--mint); font: 11px Consolas; letter-spacing: .14em; }
+h1 { margin: 12px 0; font-size: clamp(38px, 5.4vw, 62px); line-height: 1.1; letter-spacing: -.045em; } h1 span, .intro p, label { color: var(--muted); }
+.intro p { line-height: 1.8; } .card { padding: 24px 28px; margin-bottom: 16px; border: 1px solid var(--line); border-radius: 15px; background: #111817d9; }
+.heading { margin-bottom: 20px; } h2 { margin: 0; font-size: 19px; } h2 small { color: #7f9289; }
+button, input { font: inherit; } button { min-height: 38px; padding: 0 16px; border: 1px solid #3c4b45; border-radius: 8px; background: #19221f; color: inherit; cursor: pointer; }
+button:hover:not(:disabled) { border-color: var(--mint); } button:disabled { cursor: not-allowed; opacity: .38; }
+button.primary { background: var(--mint); color: #0b2119; font-weight: 700; } button.ghost { border-color: transparent; background: none; color: var(--muted); }
+.runtime { display: grid; grid-template-columns: repeat(4, 1fr); margin: 0; padding-top: 20px; border-top: 1px solid var(--line); }
+.runtime div { padding-left: 20px; border-left: 1px solid var(--line); } .runtime div:first-child { padding: 0; border: 0; }
+dt { color: var(--muted); font: 10px Consolas; } dd { margin: 8px 0 0; font: 15px Consolas; } label { font-size: 12px; }
+input { width: 76px; margin-left: 8px; padding: 8px; border: 1px solid #3c4b45; border-radius: 7px; background: #0c1210; color: inherit; }
+.plot { height: 180px; position: relative; border-radius: 9px; background: #0b1210; } svg { width: 100%; height: 100%; }
+path { fill: none; stroke: #24322c; } polyline { fill: none; stroke: var(--mint); stroke-width: 3; stroke-linejoin: round; }
+#plot-placeholder { position: absolute; inset: 0; display: grid; place-items: center; color: #5f7168; font-size: 12px; } #plot-placeholder[hidden] { display: none; }
+.progress-meta { margin: 20px 0 8px; color: var(--muted); font: 11px Consolas; } progress { display: block; width: 100%; height: 5px; border: 0; background: #26332e; }
+progress::-webkit-progress-bar { background: #26332e; } progress::-webkit-progress-value { background: var(--mint); }
+.actions { margin-top: 22px; justify-content: flex-start; } .metrics { margin-left: auto; text-align: right; color: var(--muted); font: 10px/1.8 Consolas; }
+.metrics strong { display: inline-block; max-width: 300px; margin-left: 8px; color: #dfe9e4; vertical-align: bottom; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#log { height: 128px; overflow: auto; margin: 0; padding: 14px; border-radius: 8px; background: #0b1210; color: #91a69b; font: 11px/1.65 Consolas, "Microsoft YaHei"; white-space: pre-wrap; }
+footer { padding-top: 18px; text-align: center; color: #56665e; font: 10px Consolas; letter-spacing: .1em; }
+@media (max-width: 760px) {
+  main { width: calc(100% - 32px); } .runtime { grid-template-columns: repeat(2, 1fr); gap: 18px 0; }
+  .runtime div:nth-child(3) { padding: 0; border: 0; } .metrics { display: none; }
+}

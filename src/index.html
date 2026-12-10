@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tauri + Embeddable Python</title><link rel="stylesheet" href="./style.css" />
+</head>
+<body><main>
+  <header><strong>TAURI <i>×</i> PYTHON</strong><span id="state-pill" data-state="stopped"><b></b><span id="state-label">STOPPED</span></span></header>
+  <section class="intro">
+    <small>MINIMAL WINDOWS REFERENCE / 0.1</small>
+    <h1>现代桌面界面。<br /><span>原生 Python 算力。</span></h1>
+    <p>Tauri 管理 UI 和子进程，私有 CPython 执行 NumPy；stdin/stdout 只传长度前缀 JSON 帧。</p>
+  </section>
+  <section class="card">
+    <div class="heading"><h2><small>01 / RUNTIME</small>私有解释器</h2><div><button id="start-button">启动</button><button id="stop-button" class="ghost" disabled>停止</button></div></div>
+    <dl class="runtime">
+      <div><dt>PYTHON</dt><dd id="python-version">—</dd></div><div><dt>NUMPY</dt><dd id="numpy-version">—</dd></div>
+      <div><dt>PROCESS ID</dt><dd id="process-id">—</dd></div><div><dt>TRANSPORT</dt><dd>STDIO · JSON</dd></div>
+    </dl>
+  </section>
+  <section class="card">
+    <div class="heading"><h2><small>02 / COMPUTE</small>NumPy 二次曲线拟合</h2><label>样本点 <input id="points-input" type="number" min="20" max="500" value="80" /></label></div>
+    <div class="plot">
+      <svg viewBox="0 0 600 180" role="img" aria-label="拟合曲线">
+        <path d="M0 45H600 M0 90H600 M0 135H600 M150 0V180 M300 0V180 M450 0V180" /><polyline id="fit-line" points="" />
+      </svg><span id="plot-placeholder">运行一次拟合以查看结果</span>
+    </div>
+    <div class="progress-meta"><span id="progress-label">等待 Python ready</span><span id="progress-value">0%</span></div>
+    <progress id="progress" max="100" value="0">0%</progress>
+    <div class="actions">
+      <button id="fit-button" class="primary" disabled>开始拟合 →</button><button id="cancel-button" disabled>取消任务</button>
+      <div class="metrics">RMSE <strong id="rmse">—</strong><br />COEFFICIENTS <strong id="coefficients">—</strong></div>
+    </div>
+  </section>
+  <section class="card">
+    <div class="heading"><h2><small>03 / DIAGNOSTICS</small>事件与 stderr</h2><button id="clear-button" class="ghost">清空</button></div>
+    <pre id="log" aria-live="polite">[ui] 等待启动私有 Python…</pre>
+  </section>
+  <footer>LENGTH-PREFIXED FRAMES · 1 MiB LIMIT · COOPERATIVE CANCELLATION</footer>
+</main><script type="module" src="./app.js"></script></body>
+</html>

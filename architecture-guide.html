@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Tauri v2 与 Windows Embeddable Python MVP 的架构、使用、修改和协议导览。" />
+  <title>Tauri + Embeddable Python｜架构与修改导览</title>
+  <style>
+    :root{--bg:#f2f5f1;--paper:#fff;--ink:#17241e;--muted:#637168;--line:#dce4de;--green:#147255;--green2:#dff2e8;--navy:#142b28;--amber:#a65c12;--amber2:#fff0d9;--red:#a23d38;--shadow:0 16px 45px #1833290c}
+    *{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:86px}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.75 Inter,"Segoe UI","Microsoft YaHei",sans-serif}a{color:var(--green);text-underline-offset:3px}code,pre{font-family:Consolas,"Cascadia Code",monospace}code{padding:.12em .38em;border-radius:5px;background:#eaf0eb;font-size:.92em}strong{font-weight:700}.wrap{width:min(1120px,calc(100% - 40px));margin:auto}
+    .top{position:sticky;top:0;z-index:5;border-bottom:1px solid #ffffff18;background:#142b28f2;backdrop-filter:blur(14px);color:#dbe8e0}.top .wrap{min-height:66px;display:flex;align-items:center;justify-content:space-between;gap:24px}.brand{font-weight:750;letter-spacing:.04em;color:#fff;text-decoration:none}.brand span{color:#75d9b2}.nav{display:flex;gap:22px}.nav a{color:#c4d4ca;text-decoration:none;font-size:13px}.nav a:hover{color:#fff}
+    .hero{background:var(--navy);color:#fff;padding:70px 0 58px;background-image:linear-gradient(#ffffff06 1px,transparent 1px),linear-gradient(90deg,#ffffff06 1px,transparent 1px);background-size:34px 34px}.eyebrow{color:#79dcb4;font:11px/1.4 Consolas,monospace;letter-spacing:.18em;text-transform:uppercase}.hero h1{max-width:900px;margin:18px 0;font-size:clamp(38px,6vw,66px);line-height:1.12;letter-spacing:-.045em}.hero h1 span{color:#8edbb9}.hero p{max-width:790px;margin:0;color:#c4d4ca;font-size:17px}.hero-tags{display:flex;flex-wrap:wrap;gap:9px;margin-top:28px}.tag{padding:5px 11px;border:1px solid #ffffff24;border-radius:30px;color:#c8d9cf;font:11px Consolas,monospace}
+    .quick{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:#315049;border:1px solid #315049}.quick article{padding:24px 26px;background:#fff}.quick article:nth-child(2){background:#eef9f3}.quick small{display:block;color:var(--muted);font:11px Consolas,monospace;letter-spacing:.1em}.quick strong{display:block;margin:5px 0;font-size:19px}.quick p{margin:4px 0 0;color:var(--muted);font-size:13px}.quick code{white-space:nowrap}
+    main{padding:44px 0 70px}.section{margin:0 0 30px;padding:34px;border:1px solid var(--line);border-radius:16px;background:var(--paper);box-shadow:var(--shadow)}.section-head{display:grid;grid-template-columns:58px 1fr;gap:16px;margin-bottom:24px}.number{width:46px;height:46px;display:grid;place-items:center;border-radius:12px;background:var(--green2);color:var(--green);font:700 14px Consolas}.section h2{margin:0;font-size:27px;line-height:1.3;letter-spacing:-.025em}.section h3{margin:26px 0 10px;font-size:18px}.lead{margin:6px 0 0;color:var(--muted);font-size:16px}.section p{max-width:940px}.muted{color:var(--muted)}
+    .callout{padding:18px 20px;margin:20px 0;border-left:4px solid var(--green);border-radius:0 10px 10px 0;background:#edf7f1}.callout.warn{border-color:#d18b39;background:var(--amber2)}.callout p{margin:0}.callout strong{color:var(--green)}.callout.warn strong{color:var(--amber)}
+    .rpc{display:grid;grid-template-columns:1fr 46px 1fr 46px 1fr;align-items:center;gap:8px;margin:24px 0}.node{flex:1;min-width:105px;padding:18px 12px;border:1px solid var(--line);border-radius:9px;background:#fff;text-align:center}.node b{display:block;font-size:15px}.node small{color:var(--muted);font-size:11px}.node.green{border-color:#9ed2ba;background:#edf8f2}.rpc-arrow{text-align:center;color:var(--green);font-weight:700}.rpc-arrow span{display:block;font:10px Consolas;color:var(--muted)}
+    .steps{counter-reset:step;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:22px 0}.step{position:relative;padding:20px 16px 16px;border:1px solid var(--line);border-radius:10px;background:#fafcfa}.step:before{counter-increment:step;content:"0" counter(step);display:block;margin-bottom:12px;color:var(--green);font:700 12px Consolas}.step b{display:block;margin-bottom:5px}.step p{margin:0;color:var(--muted);font-size:12px}.step code{white-space:normal}
+    table{width:100%;border-collapse:collapse;margin-top:16px;font-size:13px}th,td{padding:13px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{color:var(--muted);font:11px Consolas;letter-spacing:.06em;background:#f7faf8}td code{white-space:nowrap}.yes{color:var(--green);font-weight:700}.no{color:var(--red)}
+    .grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}.card{padding:22px;border:1px solid var(--line);border-radius:12px;background:#fff}.card.recommended{border:2px solid #77b89c;background:#f4fbf7}.card h3{margin:0 0 8px}.card .kicker{font:10px Consolas;color:var(--muted);letter-spacing:.1em}.card ol,.card ul{padding-left:20px;margin:10px 0 0}.card li{margin:7px 0}.card p{margin:8px 0}.recipe{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px}.recipe .card{background:#fafcfa}.recipe pre{margin:12px 0 0;font-size:12px}
+    pre{overflow:auto;padding:20px;border-radius:10px;background:#10231f;color:#d9eee3;font-size:13px;line-height:1.7}.frame{display:flex;align-items:stretch;margin:16px 0 8px;font:13px Consolas}.frame span{padding:12px 16px;border:1px solid #9dcbb6;background:#edf8f2}.frame span:last-child{flex:1;border-left:0;background:#f7faf8}.caption{color:var(--muted);font-size:12px}.stateflow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:18px 0}.state{padding:7px 12px;border:1px solid var(--line);border-radius:20px;background:#f7faf8;font:12px Consolas}.state.active{border-color:#77b89c;background:var(--green2);color:var(--green)}.stateflow i{color:#89968e;font-style:normal}
+    .checklist{display:grid;grid-template-columns:1fr 1fr;gap:10px 24px;padding:0;list-style:none}.checklist li{position:relative;padding:14px 14px 14px 46px;border:1px solid var(--line);border-radius:9px}.checklist li:before{content:"✓";position:absolute;left:16px;color:var(--green);font-weight:800}.checklist b{display:block}.checklist span{color:var(--muted);font-size:12px}.terms{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.term{padding:16px;border:1px solid var(--line);border-radius:9px}.term b{display:block}.term span{color:var(--muted);font-size:13px}
+    .footer{padding:26px 0 40px;color:var(--muted);font-size:12px}.footer .wrap{display:flex;justify-content:space-between;gap:20px}.footer a{margin-left:16px}
+    @media(max-width:800px){.nav{display:none}.hero{padding-top:52px}.quick,.grid2,.recipe{grid-template-columns:1fr}.section{padding:24px 20px}.rpc{grid-template-columns:1fr}.rpc-arrow{transform:rotate(90deg)}.rpc-arrow span{display:none}.checklist,.terms{grid-template-columns:1fr}.footer .wrap{display:block}.footer a{display:inline-block;margin:8px 14px 0 0}.table-scroll{overflow:auto}table{min-width:650px}}
+    @media print{body{background:#fff;font-size:11px}.top{display:none}.hero{padding:28px 0;background:#fff;color:#000}.hero h1 span,.hero p{color:#333}.hero-tags{display:none}.quick{border:1px solid #aaa}.wrap{width:100%}main{padding:20px 0}.section{break-inside:avoid;box-shadow:none;margin-bottom:14px;padding:20px}.section h2{font-size:21px}a{color:inherit;text-decoration:none}}
+  </style>
+</head>
+<body>
+  <nav class="top"><div class="wrap"><a class="brand" href="#top">TAURI <span>×</span> PYTHON</a><div class="nav"><a href="#architecture">整体架构</a><a href="#run">运行项目</a><a href="#modify">修改指南</a><a href="#protocol">协议与生命周期</a><a href="#runtime-notes">环境注意点</a></div></div></nav>
+  <header class="hero" id="top"><div class="wrap">
+    <div class="eyebrow">Architecture / Use / Extend</div>
+    <h1>从一个拟合请求，<br><span>看懂整个项目。</span></h1>
+    <p>沿着 UI、Rust 和 Python 的真实调用链，了解每一层负责什么、如何运行项目，以及修改算法、参数、消息和依赖时应该动哪些文件。</p>
+    <div class="hero-tags"><span class="tag">TAURI v2</span><span class="tag">RUST PROCESS SUPERVISOR</span><span class="tag">CPYTHON + NUMPY</span><span class="tag">LENGTH-PREFIXED JSON</span></div>
+  </div></header>
+  <div class="wrap quick">
+    <article><small>RUN / 先跑起来</small><strong>准备资源，再启动开发模式</strong><p><code>pnpm install</code> → bootstrap → tests → <code>pnpm dev</code></p></article>
+    <article><small>CHANGE / 只改算法</small><strong>从 demo_fit.py 开始</strong><p>保持参数、进度和 result 结构不变，通常不需要改 Rust。</p></article>
+    <article><small>EXTEND / 修改调用链</small><strong>前端 → Rust → Python</strong><p>新参数沿 payload 传递；新消息类型需要在三层同步注册和处理。</p></article>
+  </div>
+  <main class="wrap">
+    <section class="section" id="architecture"><div class="section-head"><span class="number">01</span><div><h2>整体架构：三层职责，一条调用链</h2><p class="lead">Tauri 负责桌面应用，Rust 负责进程监督，Python 负责科学计算。业务代码不依赖 WebView 内部实现。</p></div></div>
+      <div class="rpc"><div class="node"><b>WebView UI</b><small>src/index.html · app.js · style.css</small></div><div class="rpc-arrow">↔<span>INVOKE / EVENT</span></div><div class="node green"><b>Rust 宿主</b><small>lib.rs · worker.rs · codec.rs</small></div><div class="rpc-arrow">↔<span>STDIN / STDOUT</span></div><div class="node"><b>Python Worker</b><small>main.py · protocol.py · demo_fit.py</small></div></div>
+      <h3>一次 fit 请求如何走完整条链路</h3>
+      <div class="steps"><div class="step"><b>UI 组装 payload</b><p>读取 points，调用 <code>python_fit</code>，暂时保存返回的 fit ID。</p></div><div class="step"><b>Rust 接收命令</b><p>确认状态为 Ready，生成 <code>fit-N</code>，切换到 Busy 并写帧。</p></div><div class="step"><b>Python 分发任务</b><p><code>main.py</code> 读取 fit，启动工作线程并调用 <code>run_fit()</code>。</p></div><div class="step"><b>进度与结果返回</b><p>progress / result 使用原 request_id；Rust  emit 给前端。</p></div><div class="step"><b>UI 渲染</b><p>更新进度、RMSE、系数和 SVG 曲线，Busy 回到 Ready。</p></div></div>
+      <div class="table-scroll"><table><thead><tr><th>层</th><th>应该负责</th><th>不应该负责</th></tr></thead><tbody><tr><td>WebView</td><td>输入、展示、按钮可用状态、订阅事件</td><td>直接启动任意 shell、实现拟合算法</td></tr><tr><td>Rust</td><td>进程生命周期、协议解码、request_id、状态与错误反馈</td><td>解析 NumPy 数据、承载业务拟合逻辑</td></tr><tr><td>Python</td><td>参数校验、科学计算、进度、协作取消、结果序列化</td><td>操作 WebView DOM、决定窗口退出</td></tr></tbody></table></div>
+      <div class="callout"><p><strong>目录思路参考 PyStand，但宿主角色已经变化。</strong> 原 C/C++ 启动器由 Tauri/Rust 替代；当前不是 PyO3，也不是在 Rust 进程内调用 Python C API，而是独立 <code>python.exe</code> 子进程。</p></div>
+    </section>
+
+    <section class="section" id="run"><div class="section-head"><span class="number">02</span><div><h2>怎么运行、测试和打包</h2><p class="lead">先准备私有资源，再启动 Tauri。开发、测试和发布读取的是同一份 Python 业务代码。</p></div></div>
+      <div class="grid2"><div><h3>开发模式</h3><pre>pnpm install
+pnpm python:bootstrap
+pnpm test:python
+pnpm test:integration
+pnpm dev</pre><p class="muted">启动后点击“开始拟合”，可以观察进度、结果、日志和 Rust 状态；取消与停止按钮用于验证生命周期。</p></div><div><h3>测试与发布</h3><pre>pnpm test:resources
+cargo test --manifest-path src-tauri/Cargo.toml --locked
+cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets --locked -- -D warnings
+cargo fmt --manifest-path src-tauri/Cargo.toml --check
+pnpm build</pre><p class="muted">NSIS 安装包生成在 <code>src-tauri/target/release/bundle/nsis/</code>。发布前应实际安装并验证启动、拟合、取消和关闭。</p></div></div>
+      <h3>资源在开发和发布时如何找到</h3><div class="grid2"><div class="card"><span class="kicker">DEBUG</span><h3>项目根目录</h3><p>Rust 从 <code>CARGO_MANIFEST_DIR</code> 的上一级定位 <code>python-runtime/</code> 和 <code>python-src/main.py</code>。</p></div><div class="card"><span class="kicker">RELEASE</span><h3>干净暂存后进入 resource 目录</h3><p><code>package_resources.py</code> 生成不含 Python 缓存的 <code>.package-resources/</code> 并补齐许可证，<code>tauri.conf.json</code> 再映射进安装资源。</p></div></div>
+      <div class="callout warn"><p><strong>修改 Python 文件后不需要重新编译 Rust，开发模式重启 worker 即可验证。</strong> 但修改 resources 配置、Rust 代码或要分发安装包时，应重新执行 <code>pnpm build</code>。</p></div>
+    </section>
+    <section class="section" id="modify"><div class="section-head"><span class="number">03</span><div><h2>怎么改：按修改范围选择入口</h2><p class="lead">大多数业务修改不需要碰进程监督。只有改变通信契约时，才需要同步修改三层。</p></div></div>
+      <div class="recipe">
+        <article class="card recommended"><span class="kicker">CASE A / BUSINESS LOGIC</span><h3>只替换拟合算法</h3><p>修改 <code>python-src/demo_fit.py</code> 的 <code>run_fit()</code>。保留以下约定，UI 和 Rust 无需改动：</p><ul><li>从 payload 读取并校验参数。</li><li>调用 <code>progress(completed, total)</code> 报告进度。</li><li>长任务检查 <code>cancelled</code>，取消时抛出 <code>FitCancelled</code>。</li><li>结果仍提供 <code>coefficients</code>、<code>rmse</code>、<code>points</code> 和 <code>sample.x/y</code>。</li></ul><p class="muted">如果结果结构也变化，再同步修改 <code>src/app.js</code> 的 result 分支。</p></article>
+        <article class="card"><span class="kicker">CASE B / PAYLOAD</span><h3>增加一个拟合参数</h3><p>以增加多项式阶数 <code>degree</code> 为例：</p><ol><li>在 <code>index.html</code> 添加输入控件。</li><li>在 <code>app.js</code> 的 fit payload 中传值。</li><li>在 <code>demo_fit.py</code> 校验并使用它。</li><li>在 <code>test_python.py</code> 添加边界与非法输入测试。</li></ol><pre>// src/app.js
+degree: Number(document.getElementById("degree-input").value)
+
+# python-src/demo_fit.py
+degree = bounded_int(payload, "degree", 2, 1, 5)
+coefficients = np.polyfit(x, y, degree)</pre></article>
+        <article class="card"><span class="kicker">CASE C / NEW RPC</span><h3>增加一种新的请求</h3><ol><li><strong>UI：</strong>在 <code>app.js</code> 通过 <code>invoke</code> 调用新 command，并订阅返回消息。</li><li><strong>Tauri：</strong>在 <code>lib.rs</code> 定义并注册 command。</li><li><strong>Rust worker：</strong>生成 request_id，通过 <code>Envelope::new()</code> 写出新类型。</li><li><strong>Python：</strong>在 <code>main.py</code> 的 <code>Worker.run()</code> 分发类型，以相同 ID 返回结果。</li></ol><p class="muted">如果新请求也是长任务，还要定义 Busy 状态、取消目标、并发限制和终态消息，不能只增加一个字符串分支。</p></article>
+        <article class="card"><span class="kicker">CASE D / DEPENDENCIES</span><h3>增加依赖或升级运行时</h3><ol><li>将兼容 wheel 和固定 SHA-256 加入 <code>scripts/python-lock.json</code>。</li><li>重新执行 <code>pnpm python:bootstrap</code>，让依赖进入私有 <code>python-deps/</code>。</li><li>在 Python 业务代码中 import，并增加真实子进程测试。</li><li>确认传递 DLL、许可证和最终安装资源完整。</li></ol><p class="muted">不要引用开发机的 site-packages。二进制 wheel 必须匹配 CPython ABI 和 <code>win_amd64</code>；升级解释器时还要同步 DLL、标准库 ZIP 与 <code>pythonXY._pth</code>。</p></article>
+      </div>
+      <h3>result 是当前前后端之间的数据契约</h3><pre>{
+  "coefficients": [0.797, -1.400, 0.355],
+  "rmse": 0.02674,
+  "points": 80,
+  "sample": { "x": [-2.0, 0.0], "y": [6.343, 0.355] }
+}</pre><p class="muted">示例数值仅用于说明结构。前端用 coefficients 和 rmse 显示文本，用 sample 绘制 SVG；修改这些字段时，应同时更新渲染与测试。</p>
+    </section>
+
+    <section class="section" id="files"><div class="section-head"><span class="number">04</span><div><h2>代码地图：每个文件负责什么</h2><p class="lead">先按职责定位文件，再沿 request_id 和消息类型追踪，不必通读整个 supervisor。</p></div></div>
+      <div class="table-scroll"><table><thead><tr><th>文件</th><th>核心职责</th><th>常见修改</th></tr></thead><tbody>
+        <tr><td><code>src/index.html</code></td><td>控件、指标、SVG 曲线和日志区域</td><td>增加参数输入、结果展示</td></tr>
+        <tr><td><code>src/app.js</code></td><td>invoke、事件订阅、状态渲染、拟合 payload</td><td>参数传递、结果渲染、按钮交互</td></tr>
+        <tr><td><code>src/style.css</code></td><td>布局与状态样式</td><td>界面视觉和响应式调整</td></tr>
+        <tr><td><code>src-tauri/src/lib.rs</code></td><td>Tauri commands、WorkerHandle、应用退出</td><td>注册新 command、调整关闭流程</td></tr>
+        <tr><td><code>src-tauri/src/worker.rs</code></td><td>启动、状态机、写帧、取消、stderr、回收</td><td>新请求、并发策略、超时与监督</td></tr>
+        <tr><td><code>src-tauri/src/codec.rs</code></td><td>Envelope、长度前缀解码、非法帧处理</td><td>协议版本或帧格式变化</td></tr>
+        <tr><td><code>python-src/main.py</code></td><td>消息循环、工作线程、取消和 shutdown</td><td>新消息类型、Python 任务管理</td></tr>
+        <tr><td><code>python-src/protocol.py</code></td><td>帧读写、1 MiB 限制、线程安全写入</td><td>Python 端协议变化</td></tr>
+        <tr><td><code>python-src/demo_fit.py</code></td><td>参数校验、NumPy 计算、进度与结果</td><td>绝大多数业务算法修改</td></tr>
+        <tr><td><code>scripts/bootstrap.py</code> / <code>package_resources.py</code></td><td>下载、校验、回滚；干净发布资源与许可证检查</td><td>资源准备与打包</td></tr>
+        <tr><td><code>scripts/python-lock.json</code></td><td>CPython / NumPy URL、版本与 SHA-256</td><td>固定升级和新增 wheel</td></tr>
+        <tr><td><code>src-tauri/tauri.conf.json</code></td><td>窗口、CSP、NSIS 和 resources 映射</td><td>应用元数据、打包资源</td></tr>
+      </tbody></table></div>
+      <div class="callout"><p><strong>调试时先判断问题在哪一层：</strong> invoke 直接报错看 Rust command；状态或进程问题看 <code>worker.rs</code> 与 stderr；协议错误看两端 codec；参数和计算错误看 <code>demo_fit.py</code>；结果已到但显示不对看 <code>app.js</code>。</p></div>
+    </section>
+    <section class="section" id="protocol"><div class="section-head"><span class="number">05</span><div><h2>协议与生命周期：扩展时必须遵守的契约</h2><p class="lead">进程边界让故障更容易隔离，也要求消息可关联、输出不混杂、退出有终态。</p></div></div>
+      <div class="frame"><span>4 bytes · little-endian length</span><span>UTF-8 JSON envelope · max 1 MiB</span></div><p class="caption">Rust FrameDecoder 增量处理半帧和粘包；Python ThreadSafeWriter 防止工作线程交叉写帧。每个帧写出后立即 flush。</p>
+      <pre>{
+  "v": 1,
+  "request_id": "fit-1",
+  "type": "fit",
+  "payload": { "points": 80, "steps": 30, "step_ms": 100 }
+}</pre>
+      <div class="table-scroll"><table><thead><tr><th>type</th><th>方向</th><th>用途</th></tr></thead><tbody>
+        <tr><td><code>ready</code></td><td>Python → Rust → UI</td><td>报告 Python、NumPy、协议版本和 PID，使 Starting 进入 Ready</td></tr>
+        <tr><td><code>fit</code></td><td>UI → Rust → Python</td><td>提交一个拟合任务，Rust 分配 fit-N 并进入 Busy</td></tr>
+        <tr><td><code>progress</code></td><td>Python → Rust → UI</td><td>携带 completed / total，不改变 Busy</td></tr>
+        <tr><td><code>result / error / cancelled</code></td><td>Python → Rust → UI</td><td>活动任务的终态，使 Busy 回到 Ready</td></tr>
+        <tr><td><code>cancel</code></td><td>UI → Rust → Python</td><td>通过 target_request_id 设置当前任务的取消标记</td></tr>
+        <tr><td><code>shutdown</code></td><td>UI / 退出事件 → Rust → Python</td><td>请求 Python 退出消息循环并结束进程</td></tr>
+      </tbody></table></div>
+      <h3>Rust worker 状态</h3><div class="stateflow"><span class="state">Stopped</span><i>→</i><span class="state">Starting</span><i>→</i><span class="state active">Ready</span><i>→</i><span class="state active">Busy</span><i>→</i><span class="state active">Ready</span><i>→</i><span class="state">Stopping</span><i>→</i><span class="state">Stopped</span></div><p>启动 30 秒未 ready 会失败；正常关闭等待 4 秒后终止进程树。generation 防止旧进程事件污染新进程，异常终止统一进入 Failed 并通知 UI。</p>
+      <div class="grid2"><div class="callout"><p><strong>stdout 是协议通道，不是日志控制台。</strong> 普通 <code>print()</code> 被重定向，日志和 traceback 走 stderr，由 Rust 转发到 UI。</p></div><div class="callout warn"><p><strong>取消是协作式的。</strong> 它能在计算步骤之间生效，但不能保证立刻打断正在阻塞的原生 NumPy 调用。</p></div></div>
+    </section>
+
+    <section class="section" id="runtime-notes"><div class="section-head"><span class="number">06</span><div><h2>注意点：私有 Python、构建依赖与分发</h2><p class="lead">这些不影响主调用链，但会影响首次运行、升级和开源分发。</p></div></div>
+      <div class="grid2"><div class="card"><span class="kicker">SOURCE BUILD</span><h3>开发 / CI 构建机</h3><p>需要 Rust、Node.js、pnpm、WebView2，以及用于执行 bootstrap 和集成测试的 Python 3.10+。bootstrap 只下载、校验并准备资源，不参与应用运行。</p></div><div class="card recommended"><span class="kicker">END USER</span><h3>安装后的应用</h3><p>不需要系统 Python，Rust 启动安装资源里的私有 <code>python.exe</code>。WebView2 仍是 Tauri UI 的系统依赖，与 Python 无关。</p></div></div>
+      <p>因此“不带 Python 环境”描述的是终端交付物，而不是源码构建机没有任何工具。如果希望源码构建也不依赖 Python，可以将 bootstrap 改用 PowerShell 或 Node.js，不必改变运行架构。</p>
+      <h3>生成目录与 Git 不是同一回事</h3><div class="table-scroll"><table><thead><tr><th>目录</th><th>内容</th><th>默认进 Git</th><th>进入安装包</th></tr></thead><tbody><tr><td><code>python-runtime/</code></td><td>解释器、DLL、标准库 ZIP、._pth</td><td class="no">否，生成物</td><td class="yes">是</td></tr><tr><td><code>python-deps/</code></td><td>NumPy 等私有依赖</td><td class="no">否，生成物</td><td class="yes">是</td></tr><tr><td><code>THIRD_PARTY_NOTICES/</code></td><td>第三方许可证</td><td class="no">否，生成物</td><td class="yes">是</td></tr><tr><td><code>python-src/</code></td><td>可审查的应用 Python 源码</td><td class="yes">是</td><td class="yes">是</td></tr></tbody></table></div>
+      <p><code>python-deps/</code> 是随应用分发的私有依赖导入目录，作用类似 <code>site-packages</code>，但不是标准的 <code>Lib/site-packages</code> 布局，也不依赖系统 Python 或 pip 环境。<code>legal/Rust-THIRD_PARTY.txt</code> 是可跟踪的 Rust/Tauri 传递依赖许可证，Cargo.lock 变化后用 <code>pnpm licenses:rust</code> 更新。</p>
+      <div class="grid2"><div class="card recommended"><span class="kicker">CURRENT DEFAULT</span><h3>锁文件 + bootstrap</h3><p>仓库轻量、升级 diff 可审查、CI 可复现；代价是首次构建多一步，并需要网络或缓存。</p></div><div class="card"><span class="kicker">ALTERNATIVE</span><h3>runtime + deps 直接入库</h3><p>clone 后演示更直接，但二进制 diff 难审查、历史体积会增长，仍需 Rust 和 Node.js，也要自行维护来源、ABI 和许可证。</p></div></div>
+      <div class="callout warn"><p><strong>替换运行时不能只换 python.exe。</strong> 最小可靠替换单位是“匹配的解释器与 DLL + 标准库 ZIP + 兼容 wheel + pythonXY._pth + 许可证”。NumPy 当前需要 <code>cp312</code> 和 <code>win_amd64</code>。</p></div>
+    </section>
+
+    <section class="section" id="verification"><div class="section-head"><span class="number">07</span><div><h2>修改后的验证清单与当前边界</h2><p class="lead">单元测试验证算法和协议，真实子进程测试验证集成，最终安装包验证资源交付。</p></div></div>
+      <ul class="checklist"><li><b>算法与参数</b><span>运行 pnpm test:python，覆盖结果、严格 JSON、边界、非法参数和取消。</span></li><li><b>真实进程集成</b><span>运行 pnpm test:integration，验证 ready、fit、cancel、shutdown、bootstrap 回滚和中文路径。</span></li><li><b>Rust 协议与监督</b><span>运行 cargo test，覆盖半包/粘包、超大请求、真实 Python 崩溃、重启和旧 generation 隔离。</span></li><li><b>发布资源</b><span>运行 pnpm test:resources；build 后再次检查 target/release，确保无 .pyc 且项目、Rust、CPython 许可证齐全。</span></li><li><b>最终安装包</b><span>重新 pnpm build，实际安装后检查拟合、取消、重启和窗口关闭；默认安装包未签名。</span></li></ul>
+      <h3>不要默认超出 MVP 边界</h3><div class="terms"><div class="term"><b>单 worker / 单活动任务</b><span>多任务、队列和并发 worker 需要重新设计状态与 ID 管理。</span></div><div class="term"><b>故障隔离 ≠ 安全沙箱</b><span>Python 仍以普通桌面进程权限访问系统，不能用于执行不可信代码。</span></div><div class="term"><b>Windows x64</b><span>当前不包含 macOS / Linux 打包，也不承诺任意 Python 版本兼容。</span></div><div class="term"><b>无自动更新</b><span>Python 源码虽独立可见，但热更新、迁移和兼容策略不在当前范围内。</span></div></div>
+      <div class="callout"><p><strong>推荐的修改顺序：</strong>先只改 <code>demo_fit.py</code> 并跑 Python 测试；需要新字段再改 UI；确实需要新消息时才进入 Rust worker。这样可以把大部分变化限制在最小范围。</p></div>
+      <p>完整命令和项目说明见 <a href="./README.zh-CN.md">中文 README</a>；英文版本见 <a href="./README.md">README.md</a>。</p>
+    </section>
+
+  </main>
+  <footer class="footer"><div class="wrap"><span>独立单文件导览 · 无外部依赖 · 可直接双击打开</span><span><a href="./README.zh-CN.md">中文 README</a><a href="./README.md">English README</a><a href="./scripts/python-lock.json">资源版本锁</a></span></div></footer>
+</body>
+</html>

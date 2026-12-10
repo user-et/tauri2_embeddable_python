@@ -1,0 +1,21 @@
+{
+  "name": "tauri-embeddable-python-mvp",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "packageManager": "pnpm@11.6.0",
+  "type": "module",
+  "scripts": {
+    "dev": "tauri dev",
+    "build": "tauri build",
+    "tauri": "tauri",
+    "python:bootstrap": "python scripts/bootstrap.py",
+    "test:python": "python-runtime\\python.exe tests/test_python.py -v",
+    "test:integration": "python tests/test_worker_integration.py",
+    "test:resources": "python scripts/package_resources.py",
+    "licenses:rust": "cargo about generate scripts/about.hbs --config scripts/about.toml --manifest-path src-tauri/Cargo.toml --locked --output-file legal/Rust-THIRD_PARTY.txt"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.0.0"
+  }
+}
